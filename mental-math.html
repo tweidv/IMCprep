@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Practice mental arithmetic with subtraction, multiplication, and division problems. Press Spacebar to reveal answers.">
+    <title>Mental Math Practice - IMC Prep</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            width: 900px;
+            height: 400px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .problem {
+            font-size: 5em;
+            font-weight: bold;
+            color: black;
+        }
+
+        body.dark .problem {
+            color: white;
+        }
+
+        .difficulty {
+            margin-bottom: 40px;
+        }
+
+        .difficulty select {
+            padding: 10px;
+            font-size: 1em;
+            font-family: monospace;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .difficulty select {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .difficulty select:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <div class="problem">
+            <div id="question">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentAnswer = 0;
+        let answerRevealed = false;
+
+        function generateProblem() {
+            const operations = ['-', '*', '/'];
+            const operation = operations[Math.floor(Math.random() * operations.length)];
+            
+            let num1, num2;
+            
+            if (operation === '-') {
+                // 2-digit or 3-digit subtraction with borrowing
+                const isThreeDigit = Math.random() > 0.5;
+                if (isThreeDigit) {
+                    num1 = Math.floor(Math.random() * 500) + 100; // 100-599
+                    num2 = Math.floor(Math.random() * (num1 - 10)) + 10; // Ensure borrowing
+                } else {
+                    num1 = Math.floor(Math.random() * 50) + 20; // 20-69
+                    num2 = Math.floor(Math.random() * (num1 - 10)) + 10; // Ensure borrowing
+                }
+                currentAnswer = num1 - num2;
+            } else if (operation === '*') {
+                // 1-digit * 2-digit or 2-digit * 2-digit
+                const isTwoByTwo = Math.random() > 0.6;
+                if (isTwoByTwo) {
+                    num1 = Math.floor(Math.random() * 50) + 10; // 10-59
+                    num2 = Math.floor(Math.random() * 50) + 10; // 10-59
+                } else {
+                    num1 = Math.floor(Math.random() * 9) + 2; // 2-10
+                    num2 = Math.floor(Math.random() * 80) + 20; // 20-99
+                }
+                currentAnswer = num1 * num2;
+            } else if (operation === '/') {
+                // Division: generate answer first, then multiply
+                const divisor = Math.floor(Math.random() * 8) + 2; // 2-9
+                const quotient = Math.floor(Math.random() * 100) + 10; // 10-109
+                currentAnswer = quotient;
+                num1 = divisor * quotient;
+                num2 = divisor;
+            }
+
+            answerRevealed = false;
+            document.getElementById('question').textContent = `${num1} ${operation} ${num2} = ?`;
+        }
+
+        function handleSpacebar() {
+            const questionEl = document.getElementById('question');
+            
+            if (!answerRevealed) {
+                const currentText = questionEl.textContent;
+                questionEl.textContent = currentText.replace('?', currentAnswer);
+                answerRevealed = true;
+            } else {
+                generateProblem();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                handleSpacebar();
+            }
+        });
+
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+
+        generateProblem();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimate Market</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            width: 900px;
+            min-height: 500px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .balance {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 20px;
+        }
+
+        body.dark .balance {
+            color: white;
+        }
+
+        .question {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: black;
+            margin: 20px 0;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        body.dark .question {
+            color: white;
+        }
+
+        .quote-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: black;
+            margin: 20px 0;
+        }
+
+        body.dark .quote-display {
+            color: white;
+        }
+
+        .controls {
+            margin-top: 30px;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group input {
+            padding: 10px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            width: 120px;
+            text-align: center;
+        }
+
+        body.dark .input-group input {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            cursor: pointer;
+        }
+
+        body.dark .btn {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .btn:focus {
+            outline: none;
+        }
+
+        .btn:hover {
+            background: black;
+            color: white;
+        }
+
+        body.dark .btn:hover {
+            background: white;
+            color: black;
+        }
+
+        .btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+
+        body.dark .btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+
+        .result {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+            color: black;
+        }
+
+        body.dark .result {
+            color: white;
+        }
+
+        .info {
+            font-size: 0.9em;
+            color: black;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+
+        body.dark .info {
+            color: white;
+        }
+
+        .trade-log {
+            font-size: 0.85em;
+            color: black;
+            margin-top: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        body.dark .trade-log {
+            color: white;
+        }
+
+        .spread-warning {
+            font-size: 0.9em;
+            color: black;
+            margin-top: 10px;
+        }
+
+        body.dark .spread-warning {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <div class="balance">Balance: $<span id="balance">1000</span></div>
+        
+        <div class="question" id="question"></div>
+        
+        <div class="quote-display" id="quoteDisplay">Set your quote</div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label>Bid:</label>
+                <input type="number" id="bidInput" min="0" step="1" value="">
+            </div>
+            <div class="input-group">
+                <label>Ask:</label>
+                <input type="number" id="askInput" min="0" step="1" value="">
+            </div>
+            <div class="spread-warning" id="spreadWarning"></div>
+            <div class="input-group">
+                <button class="btn" id="setQuoteBtn">SET QUOTE</button>
+                <button class="btn" id="revealBtn">REVEAL ANSWER</button>
+            </div>
+        </div>
+        
+        <div class="result" id="result"></div>
+        <div class="info" id="info"></div>
+        <div class="trade-log" id="tradeLog"></div>
+    </div>
+
+    <script>
+        let balance = 1000;
+        let bid = 0;
+        let ask = 0;
+        let currentQuestion = null;
+        let answer = 0;
+        let tradeHistory = [];
+        let quoteSet = false;
+        let totalPnL = 0;
+
+        const questions = [
+            { q: "How many traffic lights are there in New York City?", a: 12000, range: [8000, 15000] },
+            { q: "How many gas stations are there in the United States?", a: 145000, range: [100000, 200000] },
+            { q: "How many windows are in the Empire State Building?", a: 6500, range: [4000, 9000] },
+            { q: "How many golf balls fit in a school bus?", a: 500000, range: [300000, 800000] },
+            { q: "How many piano tuners are there in Chicago?", a: 290, range: [150, 500] },
+            { q: "How many trees are in Central Park?", a: 20000, range: [15000, 25000] },
+            { q: "How many smartphones are sold worldwide per year?", a: 1400000000, range: [1000000000, 2000000000] },
+            { q: "How many McDonald's restaurants are there in the world?", a: 40000, range: [30000, 50000] },
+            { q: "How many books are in the Library of Congress?", a: 170000000, range: [100000000, 250000000] },
+            { q: "How many miles of roads are in the United States?", a: 4000000, range: [3000000, 5000000] },
+            { q: "How many people live in Tokyo?", a: 14000000, range: [10000000, 20000000] },
+            { q: "How many cars are sold in the US per year?", a: 15000000, range: [10000000, 20000000] },
+            { q: "How many Starbucks stores are there worldwide?", a: 33000, range: [25000, 40000] },
+            { q: "How many airports are in the United States?", a: 5000, range: [3000, 7000] },
+            { q: "How many miles of coastline does the United States have?", a: 95000, range: [70000, 120000] },
+            { q: "How many people visit Times Square per year?", a: 50000000, range: [30000000, 70000000] },
+            { q: "How many elevators are in New York City?", a: 70000, range: [50000, 90000] },
+            { q: "How many taxis are in New York City?", a: 13500, range: [10000, 18000] },
+            { q: "How many bridges are in New York City?", a: 2000, range: [1500, 2500] },
+            { q: "How many restaurants are in New York City?", a: 27000, range: [20000, 35000] },
+            { q: "How many public schools are in New York City?", a: 1800, range: [1200, 2400] },
+            { q: "How many subway stations are in New York City?", a: 472, range: [400, 550] },
+            { q: "How many people ride the NYC subway per day?", a: 5000000, range: [3000000, 7000000] },
+            { q: "How many miles of subway track are in NYC?", a: 660, range: [500, 800] },
+            { q: "How many bicycles are in Amsterdam?", a: 880000, range: [600000, 1200000] },
+            { q: "How many cars are registered in California?", a: 15000000, range: [10000000, 20000000] },
+            { q: "How many people visit Disney World per year?", a: 58000000, range: [40000000, 70000000] },
+            { q: "How many books are published in the US per year?", a: 300000, range: [200000, 400000] },
+            { q: "How many movies are released in the US per year?", a: 700, range: [500, 900] },
+            { q: "How many TV shows are produced in the US per year?", a: 500, range: [300, 700] }
+        ];
+
+        function newQuestion() {
+            currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+            answer = currentQuestion.a;
+            document.getElementById('question').textContent = currentQuestion.q;
+            document.getElementById('quoteDisplay').textContent = 'Set your quote';
+            document.getElementById('bidInput').value = '';
+            document.getElementById('askInput').value = '';
+            document.getElementById('spreadWarning').textContent = '';
+            document.getElementById('result').textContent = '';
+            document.getElementById('info').textContent = '';
+            document.getElementById('tradeLog').innerHTML = '';
+            tradeHistory = [];
+            quoteSet = false;
+            totalPnL = 0;
+            document.getElementById('setQuoteBtn').classList.remove('correct');
+        }
+
+        function setQuote() {
+            bid = parseFloat(document.getElementById('bidInput').value) || 0;
+            ask = parseFloat(document.getElementById('askInput').value) || 0;
+            
+            if (bid >= ask) {
+                document.getElementById('spreadWarning').textContent = 'Ask must be greater than bid';
+                return;
+            }
+            
+            if (bid < 0 || ask < 0) {
+                document.getElementById('spreadWarning').textContent = 'Prices must be positive';
+                return;
+            }
+            
+            document.getElementById('quoteDisplay').textContent = `${bid.toFixed(0)} at ${ask.toFixed(0)}`;
+            document.getElementById('spreadWarning').textContent = '';
+            quoteSet = true;
+            
+            // Check if answer is in range
+            if (answer >= bid && answer <= ask) {
+                document.getElementById('setQuoteBtn').classList.add('correct');
+                document.getElementById('info').textContent = '✓ Answer is in your spread!';
+            } else {
+                document.getElementById('setQuoteBtn').classList.remove('correct');
+                if (answer < bid) {
+                    document.getElementById('info').textContent = `Answer is below your bid (${bid.toFixed(0)})`;
+                } else {
+                    document.getElementById('info').textContent = `Answer is above your ask (${ask.toFixed(0)})`;
+                }
+            }
+            
+            // Simulate bot trading
+            simulateBotTrade();
+        }
+
+        function simulateBotTrade() {
+            if (!quoteSet) return;
+            
+            const spread = ask - bid;
+            const maxAllowedSpread = bid / 2;
+            const isSpreadTooWide = spread >= maxAllowedSpread;
+            
+            // Bot has some information (knows answer is in a range)
+            const botKnowledge = currentQuestion.range;
+            const botEstimate = (botKnowledge[0] + botKnowledge[1]) / 2;
+            const botUncertainty = (botKnowledge[1] - botKnowledge[0]) / 2;
+            
+            // Bot trades if there's a clear edge OR if spread is too wide
+            let botAction = null;
+            let botPrice = 0;
+            
+            // If spread is too wide, bot will trade more aggressively to force tightening
+            const edgeThreshold = isSpreadTooWide ? 0.1 : 0.3;
+            
+            // Bot buys if ask is below its estimate
+            if (ask < botEstimate - botUncertainty * edgeThreshold) {
+                botAction = 'BUY';
+                botPrice = ask;
+            }
+            // Bot sells if bid is above its estimate
+            else if (bid > botEstimate + botUncertainty * edgeThreshold) {
+                botAction = 'SELL';
+                botPrice = bid;
+            }
+            // If spread is too wide but no clear edge, bot still trades to force tightening
+            else if (isSpreadTooWide) {
+                // Bot picks the side that's further from its estimate
+                const distToBid = Math.abs(bid - botEstimate);
+                const distToAsk = Math.abs(ask - botEstimate);
+                
+                if (distToAsk < distToBid) {
+                    // Ask is closer to estimate, so bot buys (forces you to raise ask)
+                    botAction = 'BUY';
+                    botPrice = ask;
+                } else {
+                    // Bid is closer to estimate, so bot sells (forces you to lower bid)
+                    botAction = 'SELL';
+                    botPrice = bid;
+                }
+            }
+            
+            if (botAction) {
+                // Calculate profit based on actual answer (but don't reveal it yet)
+                let profit = 0;
+                if (botAction === 'BUY') {
+                    // Bot bought from us at ask, we lose (answer - ask)
+                    profit = -(answer - ask);
+                } else {
+                    // Bot sold to us at bid, we lose (bid - answer)
+                    profit = -(bid - answer);
+                }
+                
+                totalPnL += profit;
+                balance += profit;
+                document.getElementById('balance').textContent = balance.toFixed(2);
+                
+                // Show trade volume instead of P&L
+                const tradeEntry = `Bot ${botAction} at ${botPrice.toFixed(0)}`;
+                tradeHistory.push(tradeEntry);
+                
+                const logEl = document.getElementById('tradeLog');
+                logEl.innerHTML = tradeHistory.map(t => `• ${t}`).join('<br>');
+                
+                document.getElementById('result').textContent = `Bot ${botAction} at ${botPrice.toFixed(0)}`;
+                
+                // Update info
+                const answerInSpread = answer >= bid && answer <= ask;
+                if (answerInSpread && !isSpreadTooWide) {
+                    // Quote accepted - show final P&L and reveal answer
+                    document.getElementById('result').textContent = `Final P&L: $${totalPnL.toFixed(2)}`;
+                    document.getElementById('info').textContent = `Spread is tight enough and contains the answer: ${answer.toFixed(0)}`;
+                    document.getElementById('setQuoteBtn').classList.add('correct');
+                } else if (answerInSpread && isSpreadTooWide) {
+                    document.getElementById('info').textContent = `Spread too wide! Must be < ${maxAllowedSpread.toFixed(0)} (currently ${spread.toFixed(0)})`;
+                } else {
+                    document.getElementById('info').textContent = 'Adjust your quote';
+                }
+            } else {
+                const answerInSpread = answer >= bid && answer <= ask;
+                if (answerInSpread && !isSpreadTooWide) {
+                    // Quote accepted - show final P&L and reveal answer
+                    document.getElementById('result').textContent = `Final P&L: $${totalPnL.toFixed(2)}`;
+                    document.getElementById('info').textContent = `Spread is tight enough and contains the answer: ${answer.toFixed(0)}`;
+                    document.getElementById('setQuoteBtn').classList.add('correct');
+                } else if (isSpreadTooWide) {
+                    document.getElementById('result').textContent = `Spread too wide! Must be < ${maxAllowedSpread.toFixed(0)}`;
+                    document.getElementById('info').textContent = `Current spread: ${spread.toFixed(0)}, Max allowed: ${maxAllowedSpread.toFixed(0)}`;
+                } else {
+                    document.getElementById('result').textContent = 'Bot passed (no edge)';
+                }
+            }
+        }
+
+        function revealAnswer() {
+            const spread = ask - bid;
+            const maxAllowedSpread = bid / 2;
+            const isSpreadTooWide = spread >= maxAllowedSpread;
+            const answerInSpread = answer >= bid && answer <= ask;
+            
+            if (answerInSpread && !isSpreadTooWide && quoteSet) {
+                document.getElementById('result').textContent = `Final P&L: $${totalPnL.toFixed(2)}`;
+                document.getElementById('info').textContent = `Spread is tight enough and contains the answer: ${answer.toFixed(0)}`;
+                document.getElementById('setQuoteBtn').classList.add('correct');
+            } else {
+                document.getElementById('result').textContent = `Answer: ${answer.toFixed(0)}`;
+                if (quoteSet) {
+                    document.getElementById('info').textContent = `Your quote: ${bid.toFixed(0)} at ${ask.toFixed(0)} | Answer: ${answer.toFixed(0)}`;
+                } else {
+                    document.getElementById('info').textContent = `Answer: ${answer.toFixed(0)}`;
+                }
+                document.getElementById('setQuoteBtn').classList.remove('correct');
+            }
+        }
+
+        document.getElementById('setQuoteBtn').addEventListener('click', setQuote);
+        document.getElementById('revealBtn').addEventListener('click', revealAnswer);
+
+        document.getElementById('bidInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('askInput').focus();
+            }
+        });
+
+        document.getElementById('askInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                setQuote();
+            }
+        });
+
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+
+        // Press spacebar to get new question
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                newQuestion();
+            }
+        });
+
+        newQuestion();
+    </script>
+</body>
+</html>
+

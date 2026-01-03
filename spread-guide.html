@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comprehensive guide to market making spreads. Learn how to size spreads based on uncertainty and information asymmetry.">
+    <title>Market Making Spread Guide - IMC Prep</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: black;
+        }
+
+        body.dark h1 {
+            color: white;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: black;
+        }
+
+        body.dark h2 {
+            color: white;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: black;
+        }
+
+        body.dark p {
+            color: white;
+        }
+
+        .formula {
+            background: white;
+            border: 3px solid black;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+
+        body.dark .formula {
+            background: black;
+            border-color: white;
+            color: white;
+        }
+
+        .example {
+            background: white;
+            border: 2px solid black;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        body.dark .example {
+            background: black;
+            border-color: white;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: black;
+        }
+
+        body.dark li {
+            color: white;
+        }
+
+        .key-point {
+            font-weight: bold;
+            color: black;
+            margin-top: 10px;
+        }
+
+        body.dark .key-point {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <h1>Market Making Spread Guide</h1>
+        
+        <h2>Fundamental Trade-off</h2>
+        <p>Spread width balances two competing forces:</p>
+        <ul>
+            <li><strong>Wider spread:</strong> More profit per trade, but fewer trades (adverse selection risk)</li>
+            <li><strong>Tighter spread:</strong> More trades, but less profit per trade (higher risk of being wrong)</li>
+        </ul>
+        
+        <h2>Key Factors in Spread Sizing</h2>
+        
+        <h3>1. Information Asymmetry</h3>
+        <p>How much more information do traders have than you?</p>
+        <ul>
+            <li><strong>High asymmetry:</strong> Use wider spreads (you're at information disadvantage)</li>
+            <li><strong>Low asymmetry:</strong> Use tighter spreads (you have similar information)</li>
+        </ul>
+        
+        <div class="example">
+            <strong>Example:</strong> If you see 2 cards and traders see 8 cards → Wide spread<br>
+            If you see 8 cards and traders see 2 cards → Tighter spread
+        </div>
+        
+        <h3>2. Uncertainty / Volatility</h3>
+        <p>How uncertain is the true value?</p>
+        
+        <div class="formula">
+            Spread ∝ Uncertainty
+        </div>
+        
+        <p>Uncertainty factors:</p>
+        <ul>
+            <li>Number of unknown variables (hidden cards, future events)</li>
+            <li>Range of possible outcomes</li>
+            <li>Volatility of underlying asset</li>
+        </ul>
+        
+        <div class="example">
+            <strong>High uncertainty:</strong> Many hidden cards, wide value range → Wide spread<br>
+            <strong>Low uncertainty:</strong> Few hidden cards, narrow value range → Tight spread
+        </div>
+        
+        <h3>3. Adverse Selection Risk</h3>
+        <p>Risk that informed traders will trade against you when you're wrong.</p>
+        
+        <ul>
+            <li>If traders are likely informed → Wider spreads</li>
+            <li>If traders are likely uninformed → Tighter spreads</li>
+            <li>If you can't tell → Assume worst case, use wider spreads</li>
+        </ul>
+        
+        <div class="key-point">Rule: Spread should be wide enough that informed traders can't consistently profit from you</div>
+        
+        <h3>4. Expected Value Accuracy</h3>
+        <p>How confident are you in your expected value estimate?</p>
+        
+        <div class="formula">
+            Spread Width ≈ Confidence Interval Around Expected Value
+        </div>
+        
+        <p>If you're 95% confident true value is within ±5 of your estimate, spread should be at least 10 wide.</p>
+        
+        <h3>5. Competition</h3>
+        <p>How competitive is the market?</p>
+        <ul>
+            <li><strong>High competition:</strong> Tighter spreads (others will take trades if you're too wide)</li>
+            <li><strong>Low competition:</strong> Wider spreads (you can charge more)</li>
+        </ul>
+        
+        <h2>General Spread Sizing Formula</h2>
+        
+        <div class="formula">
+            Spread = Base Spread × Uncertainty Multiplier × Information Multiplier
+        </div>
+        
+        <p>Where:</p>
+        <ul>
+            <li><strong>Base Spread:</strong> Minimum spread needed to cover costs/risk</li>
+            <li><strong>Uncertainty Multiplier:</strong> Increases with hidden information (typically 1.0 to 3.0)</li>
+            <li><strong>Information Multiplier:</strong> Increases if traders likely have more info (typically 1.0 to 2.0)</li>
+        </ul>
+        
+        <h2>Practical Approach</h2>
+        
+        <h3>Step 1: Estimate Expected Value</h3>
+        <p>Calculate your best estimate of fair value using all available information.</p>
+        
+        <h3>Step 2: Estimate Uncertainty</h3>
+        <p>What's the range of possible values? Consider:</p>
+        <ul>
+            <li>Worst case scenario</li>
+            <li>Best case scenario</li>
+            <li>Standard deviation if you can calculate it</li>
+        </ul>
+        
+        <h3>Step 3: Set Spread to Cover Uncertainty</h3>
+        <p>Your spread should contain most of the uncertainty range.</p>
+        
+        <div class="formula">
+            Spread ≥ 2 × Standard Deviation (if known)<br>
+            OR<br>
+            Spread ≥ (Worst Case - Best Case) × Coverage Factor
+        </div>
+        
+        <p>Coverage factor: 0.5 (conservative) to 0.8 (aggressive)</p>
+        
+        <h3>Step 4: Adjust for Information Asymmetry</h3>
+        <p>If traders likely know more than you, widen spread further.</p>
+        
+        <div class="example">
+            <strong>Example Calculation:</strong><br>
+            Expected value: 50<br>
+            Uncertainty range: 40 to 60 (range = 20)<br>
+            Coverage factor: 0.6<br>
+            Base spread: 20 × 0.6 = 12<br>
+            Information multiplier: 1.5 (traders have more info)<br>
+            Final spread: 12 × 1.5 = 18<br>
+            Quote: 41 at 59 (centered around 50)
+        </div>
+        
+        <h2>Risk-Adjusted Spread Sizing</h2>
+        
+        <p>Consider the cost of being wrong:</p>
+        
+        <div class="formula">
+            Minimum Spread = Expected Loss from Adverse Selection / Probability of Trade
+        </div>
+        
+        <p>If you expect to lose $2 when picked off, and 20% chance of trade, minimum spread should cover: $2 / 0.2 = $10</p>
+        
+        <h2>Dynamic Spread Adjustment</h2>
+        
+        <p>Spread should change based on:</p>
+        <ul>
+            <li><strong>Inventory:</strong> If you're long, tighten bid (don't want to buy more), widen ask</li>
+            <li><strong>Recent activity:</strong> If getting picked off frequently → Widen spreads</li>
+            <li><strong>Time decay:</strong> As uncertainty resolves → Tighten spreads</li>
+            <li><strong>Market conditions:</strong> Volatile markets → Wider spreads</li>
+        </ul>
+        
+        <h2>Common Spread Sizing Mistakes</h2>
+        <ul>
+            <li><strong>Too tight:</strong> Not accounting for uncertainty → Get picked off</li>
+            <li><strong>Too wide:</strong> Overestimating risk → Miss profitable trades</li>
+            <li><strong>Static spreads:</strong> Not adjusting as information arrives</li>
+            <li><strong>Ignoring adverse selection:</strong> Assuming all traders are uninformed</li>
+            <li><strong>Not centering around expected value:</strong> Spread should be symmetric around your estimate</li>
+        </ul>
+        
+        <h2>Optimal Spread Strategy</h2>
+        <ol>
+            <li>Calculate expected value with confidence interval</li>
+            <li>Estimate uncertainty (range or standard deviation)</li>
+            <li>Assess information asymmetry (do traders know more?)</li>
+            <li>Set spread wide enough to cover uncertainty</li>
+            <li>Adjust for competition and inventory</li>
+            <li>Monitor and adapt based on results</li>
+        </ol>
+        
+        <h2>Key Principle</h2>
+        <div class="key-point">
+            Your spread should be wide enough that you're profitable even when traders have better information than you, but tight enough that you still get trades from uninformed traders.
+        </div>
+        
+        <h2>Quick Decision Framework</h2>
+        <div class="formula">
+            IF (High Uncertainty OR High Information Asymmetry) THEN Wide Spread<br>
+            IF (Low Uncertainty AND Low Information Asymmetry) THEN Tight Spread<br>
+            IF (Uncertain) THEN Default to Wider Spread (Risk Management)
+        </div>
+        
+        <h2>Practice Guidelines</h2>
+        <ul>
+            <li>Start conservative (wider spreads) and tighten as you learn</li>
+            <li>Track which scenarios cause losses → Widen spreads in those cases</li>
+            <li>Monitor win rate: If too low → Spreads too tight</li>
+            <li>Monitor trade frequency: If too low → Spreads too wide</li>
+            <li>Balance: Aim for profitable trades, not maximum trade count</li>
+        </ul>
+    </div>
+
+    <script>
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+    </script>
+</body>
+</html>

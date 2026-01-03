@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Puzzles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            width: 900px;
+            min-height: 500px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .score {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 20px;
+        }
+
+        body.dark .score {
+            color: white;
+        }
+
+        .question {
+            font-size: 1.1em;
+            color: black;
+            margin: 20px 0;
+            line-height: 1.6;
+            min-height: 80px;
+        }
+
+        body.dark .question {
+            color: white;
+        }
+
+        .controls {
+            margin-top: 30px;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group input {
+            padding: 10px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            width: 200px;
+            text-align: center;
+        }
+
+        body.dark .input-group input {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            cursor: pointer;
+        }
+
+        body.dark .btn {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .btn:focus {
+            outline: none;
+        }
+
+        .btn:hover {
+            background: black;
+            color: white;
+        }
+
+        body.dark .btn:hover {
+            background: white;
+            color: black;
+        }
+
+        .result {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 40px;
+        }
+
+        .result.correct {
+            color: black;
+        }
+
+        body.dark .result.correct {
+            color: white;
+        }
+
+        .result.incorrect {
+            color: black;
+        }
+
+        body.dark .result.incorrect {
+            color: white;
+        }
+
+        .explanation {
+            font-size: 0.9em;
+            color: black;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        body.dark .explanation {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <div class="score">Score: <span id="score">0</span> | Correct: <span id="correct">0</span> | Wrong: <span id="wrong">0</span></div>
+        
+        <div class="question" id="question"></div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label>Answer:</label>
+                <input type="text" id="answer" placeholder="e.g., 0.5 or 1/2" value="">
+            </div>
+            <div class="input-group">
+                <button class="btn" id="submitBtn">SUBMIT</button>
+            </div>
+        </div>
+        
+        <div class="result" id="result"></div>
+        <div class="explanation" id="explanation"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let correct = 0;
+        let wrong = 0;
+        let currentQuestion = null;
+        let roundResult = null;
+
+        const questions = [
+            // Coin flip questions
+            { q: "Fair coin flipped 3 times. Probability of exactly 2 heads?", a: 0.375, type: "coin", exp: "C(3,2) × (1/2)³ = 3 × 1/8 = 3/8 = 0.375" },
+            { q: "Fair coin flipped 5 times. Probability of at least 4 heads?", a: 0.1875, type: "coin", exp: "P(4H) + P(5H) = C(5,4)×(1/2)⁵ + C(5,5)×(1/2)⁵ = 5/32 + 1/32 = 6/32 = 0.1875" },
+            { q: "Fair coin flipped until first head. Expected number of flips?", a: 2, type: "coin", exp: "Geometric distribution: E[X] = 1/p = 1/(1/2) = 2" },
+            { q: "Unfair coin: 60% heads, 40% tails. Flip twice. P(both heads)?", a: 0.36, type: "coin", exp: "0.6 × 0.6 = 0.36" },
+            { q: "Unfair coin: 70% heads. Flip 3 times. P(exactly 2 heads)?", a: 0.441, type: "coin", exp: "C(3,2) × 0.7² × 0.3 = 3 × 0.49 × 0.3 = 0.441" },
+            { q: "Fair coin flipped 10 times. Expected number of heads?", a: 5, type: "coin", exp: "Binomial: E[X] = np = 10 × 0.5 = 5" },
+            { q: "Fair coin flipped 10 times. Probability of 5 heads?", a: 0.246, type: "coin", exp: "C(10,5) × (1/2)¹⁰ = 252/1024 ≈ 0.246" },
+            { q: "Two fair coins flipped. P(at least one head)?", a: 0.75, type: "coin", exp: "1 - P(both tails) = 1 - 0.25 = 0.75" },
+            { q: "Fair coin flipped 4 times. P(alternating heads/tails)?", a: 0.125, type: "coin", exp: "2 outcomes (HTHT or THTH) out of 16 = 2/16 = 0.125" },
+            { q: "Unfair coin: 55% heads. Flip 2 times. Expected heads?", a: 1.1, type: "coin", exp: "E[X] = np = 2 × 0.55 = 1.1" },
+            
+            // Dice questions
+            { q: "Roll one die. Expected value?", a: 3.5, type: "dice", exp: "E[X] = (1+2+3+4+5+6)/6 = 21/6 = 3.5" },
+            { q: "Roll two dice. Probability sum equals 7?", a: 0.167, type: "dice", exp: "6 ways out of 36 = 6/36 = 1/6 ≈ 0.167" },
+            { q: "Roll two dice. Probability sum equals 11?", a: 0.056, type: "dice", exp: "2 ways (5,6 or 6,5) out of 36 = 2/36 ≈ 0.056" },
+            { q: "Roll two dice. Expected sum?", a: 7, type: "dice", exp: "E[X+Y] = E[X] + E[Y] = 3.5 + 3.5 = 7" },
+            { q: "Roll three dice. Probability all show same number?", a: 0.028, type: "dice", exp: "6 outcomes out of 216 = 6/216 = 1/36 ≈ 0.028" },
+            { q: "Roll one die twice. P(first > second)?", a: 0.417, type: "dice", exp: "15 outcomes out of 36 = 15/36 = 5/12 ≈ 0.417" },
+            { q: "Roll die until 6 appears. Expected number of rolls?", a: 6, type: "dice", exp: "Geometric: E[X] = 1/p = 1/(1/6) = 6" },
+            { q: "Roll two dice. P(sum is even)?", a: 0.5, type: "dice", exp: "18 outcomes out of 36 = 18/36 = 0.5" },
+            { q: "Roll two dice. P(both show 6)?", a: 0.028, type: "dice", exp: "1 outcome out of 36 = 1/36 ≈ 0.028" },
+            { q: "Roll three dice. Expected sum?", a: 10.5, type: "dice", exp: "3 × 3.5 = 10.5" },
+            { q: "Roll die 3 times. P(all different numbers)?", a: 0.556, type: "dice", exp: "6×5×4 / 6³ = 120/216 ≈ 0.556" },
+            { q: "Roll two dice. P(sum ≥ 9)?", a: 0.278, type: "dice", exp: "10 outcomes (sums 9,10,11,12) out of 36 = 10/36 ≈ 0.278" },
+            { q: "Roll die until even number. Expected rolls?", a: 1.5, type: "dice", exp: "Geometric with p=0.5: E[X] = 1/0.5 = 2, but first roll counts: 1 + 0.5 = 1.5" },
+            { q: "Roll two dice. P(product is even)?", a: 0.75, type: "dice", exp: "1 - P(both odd) = 1 - 9/36 = 27/36 = 0.75" },
+            { q: "Roll die 4 times. P(at least one 6)?", a: 0.518, type: "dice", exp: "1 - P(no 6) = 1 - (5/6)⁴ = 1 - 625/1296 ≈ 0.518" },
+            
+            // Conditional probability
+            { q: "Two dice rolled. Sum is 6. P(both show 3)?", a: 0.2, type: "conditional", exp: "P(both 3 | sum=6) = 1/5 = 0.2 (only one way: 3,3 out of 5 ways to sum to 6)" },
+            { q: "Two dice rolled. At least one is 6. P(both are 6)?", a: 0.091, type: "conditional", exp: "P(both 6 | at least one 6) = 1/11 ≈ 0.091" },
+            { q: "Coin flipped 3 times. At least 2 heads. P(all heads)?", a: 0.25, type: "conditional", exp: "P(3H | ≥2H) = 1/4 = 0.25" },
+            { q: "Die rolled. Result is even. P(result is 6)?", a: 0.333, type: "conditional", exp: "P(6 | even) = 1/3 ≈ 0.333" },
+            { q: "Two coins flipped. At least one head. P(both heads)?", a: 0.333, type: "conditional", exp: "P(HH | ≥1H) = 1/3 ≈ 0.333" },
+            
+            // Expected value
+            { q: "Game: Roll die, win $X where X is result. Expected winnings?", a: 3.5, type: "expected", exp: "E[X] = (1+2+3+4+5+6)/6 = 3.5" },
+            { q: "Game: Roll die, win $10 if 6, lose $1 otherwise. Expected value?", a: 0.5, type: "expected", exp: "E = (1/6)×10 + (5/6)×(-1) = 10/6 - 5/6 = 5/6 ≈ 0.833" },
+            { q: "Game: Flip coin, win $2 if heads, lose $1 if tails. Expected value?", a: 0.5, type: "expected", exp: "E = 0.5×2 + 0.5×(-1) = 1 - 0.5 = 0.5" },
+            { q: "Game: Roll two dice, win $sum. Expected winnings?", a: 7, type: "expected", exp: "E[sum] = 7" },
+            { q: "Game: Draw card, win $10 if face card, lose $1 otherwise. Expected value?", a: 0.385, type: "expected", exp: "E = (12/52)×10 + (40/52)×(-1) = 120/52 - 40/52 = 80/52 ≈ 1.538" },
+            
+            // Bayesian
+            { q: "Two coins: one fair, one 100% heads. Random coin flipped, shows head. P(it's the fair coin)?", a: 0.333, type: "bayesian", exp: "P(fair | H) = P(H|fair)×P(fair) / P(H) = 0.5×0.5 / 0.75 = 0.25/0.75 = 1/3" },
+            { q: "Three coins: 2 fair, 1 always heads. Random coin shows head. P(it's fair)?", a: 0.5, type: "bayesian", exp: "P(fair | H) = (0.5×2/3) / (2/3×0.5 + 1/3×1) = (1/3) / (2/3) = 0.5" },
+            { q: "Bag: 3 red, 2 blue. Draw one, it's red. P(next is red)?", a: 0.5, type: "bayesian", exp: "After first red: 2 red, 2 blue remain. P(red) = 2/4 = 0.5" },
+            
+            // More coin questions
+            { q: "Fair coin flipped 6 times. P(exactly 3 heads)?", a: 0.313, type: "coin", exp: "C(6,3) × (1/2)⁶ = 20/64 = 0.313" },
+            { q: "Fair coin flipped 8 times. P(more heads than tails)?", a: 0.5, type: "coin", exp: "By symmetry, 0.5" },
+            { q: "Unfair coin: 65% heads. Flip 4 times. Expected heads?", a: 2.6, type: "coin", exp: "E[X] = 4 × 0.65 = 2.6" },
+            { q: "Fair coin flipped until 2 heads appear. Expected flips?", a: 4, type: "coin", exp: "Negative binomial: E[X] = r/p = 2/0.5 = 4" },
+            { q: "Two fair coins. P(one head, one tail)?", a: 0.5, type: "coin", exp: "2 outcomes (HT, TH) out of 4 = 0.5" },
+            { q: "Fair coin flipped 7 times. P(odd number of heads)?", a: 0.5, type: "coin", exp: "By symmetry, 0.5" },
+            { q: "Unfair coin: 45% heads. Flip 10 times. P(5 heads)?", a: 0.234, type: "coin", exp: "C(10,5) × 0.45⁵ × 0.55⁵ ≈ 0.234" },
+            { q: "Fair coin flipped 12 times. P(6 heads)?", a: 0.226, type: "coin", exp: "C(12,6) × (1/2)¹² = 924/4096 ≈ 0.226" },
+            { q: "Three fair coins. P(at least 2 heads)?", a: 0.5, type: "coin", exp: "P(2H) + P(3H) = 3/8 + 1/8 = 4/8 = 0.5" },
+            { q: "Fair coin flipped until pattern HH appears. Expected flips?", a: 6, type: "coin", exp: "Markov chain: E = 6" },
+            
+            // More dice questions
+            { q: "Roll die 5 times. P(all different numbers)?", a: 0.093, type: "dice", exp: "6×5×4×3×2 / 6⁵ = 720/7776 ≈ 0.093" },
+            { q: "Roll two dice. P(sum is prime)?", a: 0.417, type: "dice", exp: "Primes: 2,3,5,7,11. Count: 1+2+4+6+2 = 15/36 ≈ 0.417" },
+            { q: "Roll die 3 times. P(strictly increasing sequence)?", a: 0.056, type: "dice", exp: "C(6,3) / 6³ = 20/216 ≈ 0.093" },
+            { q: "Roll two dice. P(difference is 0)?", a: 0.167, type: "dice", exp: "6 outcomes (doubles) out of 36 = 6/36 = 1/6 ≈ 0.167" },
+            { q: "Roll two dice. P(difference is 1)?", a: 0.278, type: "dice", exp: "10 outcomes out of 36 = 10/36 ≈ 0.278" },
+            { q: "Roll die until 5 or 6 appears. Expected rolls?", a: 3, type: "dice", exp: "Geometric with p=1/3: E[X] = 3" },
+            { q: "Roll two dice. P(max is 4)?", a: 0.444, type: "dice", exp: "16 outcomes out of 36 = 16/36 ≈ 0.444" },
+            { q: "Roll two dice. P(min is 3)?", a: 0.444, type: "dice", exp: "16 outcomes out of 36 = 16/36 ≈ 0.444" },
+            { q: "Roll die 4 times. P(no 6)?", a: 0.482, type: "dice", exp: "(5/6)⁴ = 625/1296 ≈ 0.482" },
+            { q: "Roll three dice. P(sum is 10)?", a: 0.125, type: "dice", exp: "27 outcomes out of 216 = 27/216 = 1/8 = 0.125" },
+            { q: "Roll two dice. P(product is 12)?", a: 0.056, type: "dice", exp: "2 outcomes (3,4 or 4,3) out of 36 = 2/36 ≈ 0.056" },
+            { q: "Roll die until all numbers 1-6 seen. Expected rolls?", a: 14.7, type: "dice", exp: "Coupon collector: 6×(1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6) ≈ 14.7" },
+            
+            // Card questions
+            { q: "Draw card from deck. P(face card)?", a: 0.231, type: "card", exp: "12/52 = 3/13 ≈ 0.231" },
+            { q: "Draw 2 cards without replacement. P(both aces)?", a: 0.0045, type: "card", exp: "4/52 × 3/51 = 12/2652 ≈ 0.0045" },
+            { q: "Draw 2 cards. P(both same suit)?", a: 0.235, type: "card", exp: "12/51 ≈ 0.235" },
+            { q: "Draw 5 cards. P(flush - all same suit)?", a: 0.00198, type: "card", exp: "4 × C(13,5) / C(52,5) ≈ 0.00198" },
+            { q: "Draw card. P(red or face card)?", a: 0.538, type: "card", exp: "26/52 + 12/52 - 6/52 = 32/52 ≈ 0.538" },
+            { q: "Draw 2 cards. P(pair - same rank)?", a: 0.059, type: "card", exp: "13 × C(4,2) / C(52,2) = 78/1326 ≈ 0.059" },
+            { q: "Draw 3 cards. P(all hearts)?", a: 0.013, type: "card", exp: "C(13,3) / C(52,3) = 286/22100 ≈ 0.013" },
+            { q: "Draw card. P(ace or king)?", a: 0.154, type: "card", exp: "8/52 = 2/13 ≈ 0.154" },
+            { q: "Draw 2 cards without replacement. P(one ace)?", a: 0.145, type: "card", exp: "C(4,1)×C(48,1) / C(52,2) = 192/1326 ≈ 0.145" },
+            { q: "Draw 5 cards. P(straight - 5 consecutive ranks)?", a: 0.00392, type: "card", exp: "10 × 4⁵ / C(52,5) ≈ 0.00392" },
+            
+            // Combinatorics
+            { q: "How many ways to arrange 5 books on shelf?", a: 120, type: "combo", exp: "5! = 120" },
+            { q: "Choose 3 from 10. How many combinations?", a: 120, type: "combo", exp: "C(10,3) = 120" },
+            { q: "How many 4-digit numbers using 1-9 (no repeat)?", a: 3024, type: "combo", exp: "9×8×7×6 = 3024" },
+            { q: "Choose 2 from 8. How many ways?", a: 28, type: "combo", exp: "C(8,2) = 28" },
+            { q: "Arrange 4 people in line. How many ways?", a: 24, type: "combo", exp: "4! = 24" },
+            { q: "Choose 5 from 12. How many combinations?", a: 792, type: "combo", exp: "C(12,5) = 792" },
+            { q: "How many ways to choose 3 from 7?", a: 35, type: "combo", exp: "C(7,3) = 35" },
+            { q: "Arrange letters in 'MATH'. How many ways?", a: 24, type: "combo", exp: "4! = 24" },
+            { q: "Choose 2 from 6. How many ways?", a: 15, type: "combo", exp: "C(6,2) = 15" },
+            { q: "How many 3-letter words from 5 letters (no repeat)?", a: 60, type: "combo", exp: "5×4×3 = 60" },
+            
+            // More probability puzzles
+            { q: "Two events: P(A)=0.6, P(B)=0.4, P(A and B)=0.2. P(A or B)?", a: 0.8, type: "prob", exp: "P(A∪B) = P(A) + P(B) - P(A∩B) = 0.6 + 0.4 - 0.2 = 0.8" },
+            { q: "P(A)=0.5, P(B)=0.3, A and B independent. P(A and B)?", a: 0.15, type: "prob", exp: "P(A∩B) = P(A)×P(B) = 0.5×0.3 = 0.15" },
+            { q: "P(A)=0.7, P(B|A)=0.5. P(A and B)?", a: 0.35, type: "prob", exp: "P(A∩B) = P(B|A)×P(A) = 0.5×0.7 = 0.35" },
+            { q: "Bag: 5 red, 3 blue. Draw 2 without replacement. P(both red)?", a: 0.357, type: "prob", exp: "5/8 × 4/7 = 20/56 ≈ 0.357" },
+            { q: "Bag: 4 red, 6 blue. Draw 3. P(2 red, 1 blue)?", a: 0.3, type: "prob", exp: "C(4,2)×C(6,1) / C(10,3) = 6×6/120 = 36/120 = 0.3" },
+            { q: "Two independent events, each P=0.4. P(at least one occurs)?", a: 0.64, type: "prob", exp: "1 - P(none) = 1 - 0.6² = 1 - 0.36 = 0.64" },
+            { q: "Three independent coins, each P(heads)=0.6. P(all heads)?", a: 0.216, type: "prob", exp: "0.6³ = 0.216" },
+            { q: "P(A)=0.8, P(B)=0.6, P(A and B)=0.5. P(A|B)?", a: 0.833, type: "prob", exp: "P(A|B) = P(A∩B)/P(B) = 0.5/0.6 ≈ 0.833" },
+            { q: "Two events: P(A)=0.5, P(B)=0.5, P(A or B)=0.75. P(A and B)?", a: 0.25, type: "prob", exp: "P(A∩B) = P(A) + P(B) - P(A∪B) = 0.5 + 0.5 - 0.75 = 0.25" },
+            { q: "Bag: 3 white, 2 black. Draw 2. P(different colors)?", a: 0.6, type: "prob", exp: "2 × (3/5 × 2/4) = 2 × 6/20 = 12/20 = 0.6" },
+            
+            // More expected value
+            { q: "Game: Roll die, win $X². Expected winnings?", a: 15.17, type: "expected", exp: "E[X²] = (1²+2²+3²+4²+5²+6²)/6 = 91/6 ≈ 15.17" },
+            { q: "Game: Flip coin 3 times, win $number of heads. Expected winnings?", a: 1.5, type: "expected", exp: "E[X] = np = 3 × 0.5 = 1.5" },
+            { q: "Game: Roll two dice, win $sum². Expected winnings?", a: 54.83, type: "expected", exp: "E[sum²] ≈ 54.83" },
+            { q: "Lottery: 1% win $100, 99% win $0. Expected value?", a: 1, type: "expected", exp: "E = 0.01×100 + 0.99×0 = 1" },
+            { q: "Game: Draw card, win $rank (A=1, J=11, Q=12, K=13). Expected value?", a: 7, type: "expected", exp: "E = (1+2+...+13)/13 = 91/13 = 7" },
+            
+            // More conditional
+            { q: "Three coins flipped. At least 2 heads. P(exactly 2 heads)?", a: 0.75, type: "conditional", exp: "P(2H | ≥2H) = 3/4 = 0.75" },
+            { q: "Roll two dice. Sum is 8. P(both show 4)?", a: 0.143, type: "conditional", exp: "P(both 4 | sum=8) = 1/7 ≈ 0.143" },
+            { q: "Draw 2 cards. First is ace. P(second is ace)?", a: 0.059, type: "conditional", exp: "3/51 ≈ 0.059" },
+            { q: "Roll die. Result > 3. P(result is 6)?", a: 0.333, type: "conditional", exp: "P(6 | >3) = 1/3 ≈ 0.333" },
+            { q: "Two dice. At least one 5. P(both are 5)?", a: 0.091, type: "conditional", exp: "P(both 5 | ≥1 is 5) = 1/11 ≈ 0.091" },
+            
+            // Advanced
+            { q: "Roll die until 6 appears twice. Expected rolls?", a: 12, type: "advanced", exp: "Negative binomial: E[X] = r/p = 2/(1/6) = 12" },
+            { q: "Fair coin flipped until HH pattern. Expected flips?", a: 6, type: "advanced", exp: "Markov chain analysis: E = 6" },
+            { q: "Roll die 10 times. P(no number appears twice)?", a: 0.002, type: "advanced", exp: "6×5×4×3×2×1×0×0×0×0 / 6¹⁰ = 0" },
+            { q: "Two dice rolled. P(sum is divisible by 3)?", a: 0.333, type: "advanced", exp: "12 outcomes out of 36 = 12/36 = 1/3" },
+            { q: "Roll die 3 times. P(strictly decreasing sequence)?", a: 0.046, type: "advanced", exp: "C(6,3) / 6³ = 20/216 ≈ 0.093" },
+            
+            // More variations
+            { q: "Unfair coin: 55% heads. Flip 6 times. P(3 heads)?", a: 0.258, type: "coin", exp: "C(6,3) × 0.55³ × 0.45³ ≈ 0.258" },
+            { q: "Roll die 6 times. P(each number appears once)?", a: 0.015, type: "dice", exp: "6! / 6⁶ = 720/46656 ≈ 0.015" },
+            { q: "Two dice. P(sum is square number)?", a: 0.194, type: "dice", exp: "Squares: 4,9. Count: 3+4 = 7/36 ≈ 0.194" },
+            { q: "Fair coin flipped 9 times. P(5 heads)?", a: 0.246, type: "coin", exp: "C(9,5) × (1/2)⁹ = 126/512 ≈ 0.246" },
+            { q: "Roll die until all 6 numbers seen. Minimum expected rolls?", a: 14.7, type: "dice", exp: "Coupon collector: 6×H(6) ≈ 14.7" },
+            { q: "Two coins: one fair, one 80% heads. Random coin shows head. P(fair)?", a: 0.385, type: "bayesian", exp: "P(fair|H) = 0.5×0.5 / (0.5×0.5 + 0.5×0.8) = 0.25/0.65 ≈ 0.385" },
+            { q: "Roll two dice. P(product is odd)?", a: 0.25, type: "dice", exp: "9 outcomes (both odd) out of 36 = 9/36 = 0.25" },
+            { q: "Fair coin flipped 11 times. P(6 heads)?", a: 0.226, type: "coin", exp: "C(11,6) × (1/2)¹¹ = 462/2048 ≈ 0.226" },
+            { q: "Roll die 4 times. P(at least two 6s)?", a: 0.132, type: "dice", exp: "1 - P(0 sixes) - P(1 six) = 1 - (5/6)⁴ - 4×(1/6)×(5/6)³ ≈ 0.132" },
+            { q: "Unfair coin: 40% heads. Flip 5 times. Expected heads?", a: 2, type: "coin", exp: "E[X] = 5 × 0.4 = 2" }
+        ];
+
+        function newQuestion() {
+            currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+            document.getElementById('question').textContent = currentQuestion.q;
+            document.getElementById('answer').value = '';
+            document.getElementById('result').textContent = '';
+            document.getElementById('explanation').textContent = '';
+            roundResult = null;
+        }
+
+        function parseAnswer(input) {
+            input = input.trim();
+            
+            // Try to parse as fraction (x/y)
+            const fractionMatch = input.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
+            if (fractionMatch) {
+                const numerator = parseFloat(fractionMatch[1]);
+                const denominator = parseFloat(fractionMatch[2]);
+                if (denominator === 0) {
+                    return null; // Division by zero
+                }
+                return numerator / denominator;
+            }
+            
+            // Try to parse as decimal number
+            const decimal = parseFloat(input);
+            if (!isNaN(decimal)) {
+                return decimal;
+            }
+            
+            return null; // Invalid input
+        }
+
+        function submitAnswer() {
+            if (roundResult) return;
+            
+            const inputValue = document.getElementById('answer').value.trim();
+            const answer = parseAnswer(inputValue);
+            
+            if (answer === null) {
+                document.getElementById('result').textContent = 'Enter a number or fraction (e.g., 0.5 or 1/2)';
+                document.getElementById('result').className = 'result incorrect';
+                return;
+            }
+            
+            const tolerance = 0.02; // Allow small rounding differences
+            const isCorrect = Math.abs(answer - currentQuestion.a) < tolerance;
+            
+            if (isCorrect) {
+                correct++;
+                score += 10;
+                document.getElementById('result').textContent = 'Correct!';
+                document.getElementById('result').className = 'result correct';
+            } else {
+                wrong++;
+                document.getElementById('result').textContent = `Wrong! Answer: ${currentQuestion.a}`;
+                document.getElementById('result').className = 'result incorrect';
+            }
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correct;
+            document.getElementById('wrong').textContent = wrong;
+            
+            document.getElementById('explanation').textContent = `Explanation: ${currentQuestion.exp}`;
+            
+            roundResult = { answer, isCorrect };
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', submitAnswer);
+
+        document.getElementById('answer').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                submitAnswer();
+            }
+        });
+
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+
+        // Press spacebar to get new question after result
+        document.addEventListener('keydown', function(e) {
+            if ((e.code === 'Space' || e.key === ' ') && roundResult) {
+                e.preventDefault();
+                newQuestion();
+            }
+        });
+
+        newQuestion();
+    </script>
+</body>
+</html>
+

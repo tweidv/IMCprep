@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Taking Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            width: 900px;
+            min-height: 500px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .balance {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 20px;
+        }
+
+        body.dark .balance {
+            color: white;
+        }
+
+        .quote {
+            font-size: 2em;
+            font-weight: bold;
+            color: black;
+            margin: 20px 0;
+        }
+
+        body.dark .quote {
+            color: white;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .card {
+            width: 60px;
+            height: 80px;
+            border: 3px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: black;
+            background: white;
+        }
+
+        body.dark .card {
+            border-color: white;
+            color: white;
+            background: black;
+        }
+
+        .card.hidden {
+            background: black;
+            color: black;
+        }
+
+        body.dark .card.hidden {
+            background: white;
+            color: white;
+        }
+
+        .controls {
+            margin-top: 30px;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group input {
+            padding: 10px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            width: 100px;
+            text-align: center;
+        }
+
+        body.dark .input-group input {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-family: monospace;
+            font-size: 1em;
+            border: 3px solid black;
+            background: white;
+            color: black;
+            cursor: pointer;
+        }
+
+        body.dark .btn {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .btn:focus {
+            outline: none;
+        }
+
+        .btn:hover {
+            background: black;
+            color: white;
+        }
+
+        body.dark .btn:hover {
+            background: white;
+            color: black;
+        }
+
+        .btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+
+        body.dark .btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+
+        .result {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 40px;
+        }
+
+        .result.profit {
+            color: black;
+        }
+
+        body.dark .result.profit {
+            color: white;
+        }
+
+        .result.loss {
+            color: black;
+        }
+
+        body.dark .result.loss {
+            color: white;
+        }
+
+        .market-price {
+            font-size: 1.2em;
+            margin-top: 15px;
+            color: black;
+        }
+
+        body.dark .market-price {
+            color: white;
+        }
+
+        .event {
+            font-size: 0.9em;
+            color: black;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        body.dark .event {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <div class="balance">Balance: $<span id="balance">500</span></div>
+        
+        <div class="quote" id="quote"></div>
+        
+        <div class="event" id="event"></div>
+        
+        <div class="cards" id="cards"></div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label>Units:</label>
+                <input type="number" id="units" min="0" value="1">
+            </div>
+            <div class="input-group">
+                <button class="btn" id="buyBtn">BUY</button>
+                <button class="btn" id="skipBtn">SKIP</button>
+                <button class="btn" id="sellBtn">SELL</button>
+            </div>
+        </div>
+        
+        <div class="result" id="result"></div>
+        <div class="market-price" id="marketPrice"></div>
+    </div>
+
+    <script>
+        let balance = 500;
+        let currentCards = [];
+        let bid = 0;
+        let ask = 0;
+        let marketEvent = null;
+        let roundResult = null;
+        let expectedValue = 0;
+        let visibleIndices = [];
+
+        function newRound() {
+            // Generate random numbers (1-10)
+            const numCards = Math.floor(Math.random() * 5) + 5; // 5-9 cards
+            currentCards = [];
+            for (let i = 0; i < numCards; i++) {
+                currentCards.push(Math.floor(Math.random() * 10) + 1); // 1-10
+            }
+
+            // Determine which cards are face up (30-50% visible)
+            const numVisible = Math.floor(currentCards.length * (0.3 + Math.random() * 0.2));
+            visibleIndices = [];
+            while (visibleIndices.length < numVisible) {
+                const idx = Math.floor(Math.random() * currentCards.length);
+                if (!visibleIndices.includes(idx)) {
+                    visibleIndices.push(idx);
+                }
+            }
+
+            // Random market event (70% chance)
+            marketEvent = null;
+            if (Math.random() < 0.7) {
+                const multValue = Math.floor(Math.random() * 3) + 2;
+                const events = [
+                    { type: 'multiply', value: multValue, text: `All numbers multiplied by ${multValue}` },
+                    { type: 'min8', text: 'Only numbers worth 8 or more this round' },
+                    { type: 'min6', text: 'Only numbers worth 6 or more this round' },
+                    { type: 'min5', text: 'Only numbers worth 5 or more this round' },
+                    { type: 'max3', text: 'Only numbers worth 3 or less this round' },
+                    { type: 'max5', text: 'Only numbers worth 5 or less this round' },
+                    { type: 'max7', text: 'Only numbers worth 7 or less this round' },
+                    { type: 'range4to7', text: 'Only numbers 4-7 this round' },
+                    { type: 'even', text: 'Only even numbers this round' },
+                    { type: 'odd', text: 'Only odd numbers this round' },
+                    { type: 'prime', text: 'Only prime numbers this round' },
+                    { type: 'div3', text: 'Only numbers divisible by 3 this round' },
+                    { type: 'div5', text: 'Only numbers divisible by 5 this round' }
+                ];
+                marketEvent = events[Math.floor(Math.random() * events.length)];
+            }
+
+            // Calculate expected market price based on visible cards + expected value of hidden cards
+            const visibleCards = visibleIndices.map(idx => currentCards[idx]);
+            const numHidden = currentCards.length - visibleCards.length;
+            
+            // Sum of visible cards
+            let visibleSum = visibleCards.reduce((sum, val) => sum + val, 0);
+            
+            // Expected value per hidden card (average of 1-10 = 5.5)
+            let expectedPerHiddenCard = 5.5;
+            
+            // Apply modifiers to expected value calculation
+            if (marketEvent) {
+                if (marketEvent.type === 'multiply') {
+                    // Visible cards multiplied
+                    visibleSum = visibleCards.reduce((sum, val) => sum + (val * marketEvent.value), 0);
+                    // Hidden cards expected value also multiplied
+                    expectedPerHiddenCard = 5.5 * marketEvent.value;
+                } else if (marketEvent.type === 'min8') {
+                    // Only visible cards >= 8 count
+                    visibleSum = visibleCards.filter(v => v >= 8).reduce((sum, val) => sum + val, 0);
+                    // Expected value of hidden card if >= 8: average of 8,9,10 = 9
+                    // But probability of being >= 8 is 3/10, so expected = 9 * 0.3 = 2.7
+                    expectedPerHiddenCard = (8 + 9 + 10) / 3 * (3 / 10);
+                } else if (marketEvent.type === 'max3') {
+                    // Only visible cards <= 3 count
+                    visibleSum = visibleCards.filter(v => v <= 3).reduce((sum, val) => sum + val, 0);
+                    // Expected value of hidden card if <= 3: average of 1,2,3 = 2
+                    // Probability is 3/10, so expected = 2 * 0.3 = 0.6
+                    expectedPerHiddenCard = (1 + 2 + 3) / 3 * (3 / 10);
+                } else if (marketEvent.type === 'even') {
+                    // Only visible even cards count
+                    visibleSum = visibleCards.filter(v => v % 2 === 0).reduce((sum, val) => sum + val, 0);
+                    // Expected value of hidden even card: average of 2,4,6,8,10 = 6
+                    // Probability is 5/10, so expected = 6 * 0.5 = 3
+                    expectedPerHiddenCard = (2 + 4 + 6 + 8 + 10) / 5 * (5 / 10);
+                } else if (marketEvent.type === 'odd') {
+                    // Only visible odd cards count
+                    visibleSum = visibleCards.filter(v => v % 2 === 1).reduce((sum, val) => sum + val, 0);
+                    // Expected value of hidden odd card: average of 1,3,5,7,9 = 5
+                    // Probability is 5/10, so expected = 5 * 0.5 = 2.5
+                    expectedPerHiddenCard = (1 + 3 + 5 + 7 + 9) / 5 * (5 / 10);
+                } else if (marketEvent.type === 'min6') {
+                    visibleSum = visibleCards.filter(v => v >= 6).reduce((sum, val) => sum + val, 0);
+                    // Cards >= 6: 6,7,8,9,10 (average = 8), probability = 5/10
+                    expectedPerHiddenCard = (6 + 7 + 8 + 9 + 10) / 5 * (5 / 10);
+                } else if (marketEvent.type === 'min5') {
+                    visibleSum = visibleCards.filter(v => v >= 5).reduce((sum, val) => sum + val, 0);
+                    // Cards >= 5: 5,6,7,8,9,10 (average = 7.5), probability = 6/10
+                    expectedPerHiddenCard = (5 + 6 + 7 + 8 + 9 + 10) / 6 * (6 / 10);
+                } else if (marketEvent.type === 'max5') {
+                    visibleSum = visibleCards.filter(v => v <= 5).reduce((sum, val) => sum + val, 0);
+                    // Cards <= 5: 1,2,3,4,5 (average = 3), probability = 5/10
+                    expectedPerHiddenCard = (1 + 2 + 3 + 4 + 5) / 5 * (5 / 10);
+                } else if (marketEvent.type === 'max7') {
+                    visibleSum = visibleCards.filter(v => v <= 7).reduce((sum, val) => sum + val, 0);
+                    // Cards <= 7: 1,2,3,4,5,6,7 (average = 4), probability = 7/10
+                    expectedPerHiddenCard = (1 + 2 + 3 + 4 + 5 + 6 + 7) / 7 * (7 / 10);
+                } else if (marketEvent.type === 'range4to7') {
+                    visibleSum = visibleCards.filter(v => v >= 4 && v <= 7).reduce((sum, val) => sum + val, 0);
+                    // Cards 4-7: 4,5,6,7 (average = 5.5), probability = 4/10
+                    expectedPerHiddenCard = (4 + 5 + 6 + 7) / 4 * (4 / 10);
+                } else if (marketEvent.type === 'prime') {
+                    visibleSum = visibleCards.filter(v => [2,3,5,7].includes(v)).reduce((sum, val) => sum + val, 0);
+                    // Prime numbers: 2,3,5,7 (average = 4.25), probability = 4/10
+                    expectedPerHiddenCard = (2 + 3 + 5 + 7) / 4 * (4 / 10);
+                } else if (marketEvent.type === 'div3') {
+                    visibleSum = visibleCards.filter(v => v % 3 === 0).reduce((sum, val) => sum + val, 0);
+                    // Divisible by 3: 3,6,9 (average = 6), probability = 3/10
+                    expectedPerHiddenCard = (3 + 6 + 9) / 3 * (3 / 10);
+                } else if (marketEvent.type === 'div5') {
+                    visibleSum = visibleCards.filter(v => v % 5 === 0).reduce((sum, val) => sum + val, 0);
+                    // Divisible by 5: 5,10 (average = 7.5), probability = 2/10
+                    expectedPerHiddenCard = (5 + 10) / 2 * (2 / 10);
+                }
+            }
+            
+            // Total expected value = visible sum + (number of hidden * expected per hidden)
+            expectedValue = visibleSum + (numHidden * expectedPerHiddenCard);
+
+            // Generate market maker quote (bid and ask) based on expected value
+            const spread = Math.floor(Math.random() * 6) + 3; // 3-8 spread (limited)
+            
+            // Only 25% of the time should the quote contain the expected value
+            if (Math.random() < 0.25) {
+                // Accurate quote: bid slightly below, ask slightly above expected value
+                const offset = (spread / 2) + (Math.random() * 2 - 1); // Add some decimal variation
+                bid = expectedValue - offset;
+                ask = expectedValue + (spread - offset);
+            } else {
+                // Inaccurate quote: bid/ask are off from expected value
+                const deviation = expectedValue * (0.1 + Math.random() * 0.3); // 10-40% deviation
+                const direction = Math.random() < 0.5 ? -1 : 1; // Randomly above or below
+                bid = expectedValue + direction * deviation * 0.6;
+                ask = bid + spread;
+            }
+
+            // Round to 1 decimal place
+            bid = Math.round(bid * 10) / 10;
+            ask = Math.round(ask * 10) / 10;
+
+            // Display cards
+            displayCards(visibleIndices);
+            
+            // Display quote with 1 decimal place
+            document.getElementById('quote').textContent = `${bid.toFixed(1)} at ${ask.toFixed(1)}`;
+            
+            // Display event
+            if (marketEvent) {
+                document.getElementById('event').textContent = marketEvent.text;
+            } else {
+                document.getElementById('event').textContent = '';
+            }
+
+            // Clear results and reset units
+            document.getElementById('result').textContent = '';
+            document.getElementById('marketPrice').textContent = '';
+            document.getElementById('units').value = '1';
+            roundResult = null;
+            
+            // Reset button feedback
+            document.getElementById('buyBtn').classList.remove('correct');
+            document.getElementById('sellBtn').classList.remove('correct');
+            document.getElementById('skipBtn').classList.remove('correct');
+        }
+
+        function calculateMarketPrice() {
+            let marketPrice = currentCards.reduce((sum, val) => sum + val, 0);
+            
+            if (marketEvent) {
+                if (marketEvent.type === 'multiply') {
+                    marketPrice = currentCards.reduce((sum, val) => sum + (val * marketEvent.value), 0);
+                } else if (marketEvent.type === 'min8') {
+                    marketPrice = currentCards.filter(v => v >= 8).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'min6') {
+                    marketPrice = currentCards.filter(v => v >= 6).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'min5') {
+                    marketPrice = currentCards.filter(v => v >= 5).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'max3') {
+                    marketPrice = currentCards.filter(v => v <= 3).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'max5') {
+                    marketPrice = currentCards.filter(v => v <= 5).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'max7') {
+                    marketPrice = currentCards.filter(v => v <= 7).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'range4to7') {
+                    marketPrice = currentCards.filter(v => v >= 4 && v <= 7).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'even') {
+                    marketPrice = currentCards.filter(v => v % 2 === 0).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'odd') {
+                    marketPrice = currentCards.filter(v => v % 2 === 1).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'prime') {
+                    marketPrice = currentCards.filter(v => [2,3,5,7].includes(v)).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'div3') {
+                    marketPrice = currentCards.filter(v => v % 3 === 0).reduce((sum, val) => sum + val, 0);
+                } else if (marketEvent.type === 'div5') {
+                    marketPrice = currentCards.filter(v => v % 5 === 0).reduce((sum, val) => sum + val, 0);
+                }
+            }
+            
+            return marketPrice;
+        }
+
+        function displayCards(visibleIndices) {
+            const cardsEl = document.getElementById('cards');
+            cardsEl.innerHTML = '';
+            
+            currentCards.forEach((value, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                if (!visibleIndices.includes(index)) {
+                    cardEl.classList.add('hidden');
+                } else {
+                    cardEl.textContent = value;
+                }
+                cardsEl.appendChild(cardEl);
+            });
+        }
+
+        function executeTrade(isBuy, units) {
+            if (roundResult) return; // Already executed
+            
+            // Allow 0 units (no trade)
+            if (units === 0) {
+                roundResult = { isBuy: false, units: 0, profit: 0, marketPrice: 0 };
+                // Reveal all cards
+                const cardsEl = document.getElementById('cards');
+                cardsEl.innerHTML = '';
+                currentCards.forEach((value) => {
+                    const cardEl = document.createElement('div');
+                    cardEl.className = 'card';
+                    cardEl.textContent = value;
+                    cardsEl.appendChild(cardEl);
+                });
+                
+                // Calculate and show market price
+                let marketPrice = calculateMarketPrice();
+                
+                document.getElementById('marketPrice').textContent = `Market Price: ${marketPrice}`;
+                document.getElementById('result').textContent = 'No trade';
+                
+                // Show feedback
+                showFeedback();
+                
+                return;
+            }
+            
+            // Apply market event to calculate actual market price
+            let marketPrice = calculateMarketPrice();
+
+            // Calculate profit/loss
+            let profit = 0;
+            if (isBuy) {
+                // Buy at ask, sell at market price
+                profit = (marketPrice - ask) * units;
+            } else {
+                // Sell at bid, buy back at market price
+                profit = (bid - marketPrice) * units;
+            }
+
+            // Update balance
+            balance += profit;
+            document.getElementById('balance').textContent = balance.toFixed(2);
+
+            // Reveal all cards
+            const cardsEl = document.getElementById('cards');
+            cardsEl.innerHTML = '';
+            currentCards.forEach((value) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.textContent = value;
+                cardsEl.appendChild(cardEl);
+            });
+
+            // Show results
+            document.getElementById('marketPrice').textContent = `Market Price: ${marketPrice}`;
+            const resultEl = document.getElementById('result');
+            if (profit > 0) {
+                resultEl.textContent = `Profit: +$${profit.toFixed(2)}`;
+                resultEl.className = 'result profit';
+            } else {
+                resultEl.textContent = `Loss: $${profit.toFixed(2)}`;
+                resultEl.className = 'result loss';
+            }
+
+            // Show feedback
+            showFeedback();
+
+            roundResult = { isBuy, units, profit, marketPrice };
+        }
+
+        function showFeedback() {
+            const buyBtn = document.getElementById('buyBtn');
+            const sellBtn = document.getElementById('sellBtn');
+            const skipBtn = document.getElementById('skipBtn');
+            
+            // Reset all buttons
+            buyBtn.classList.remove('correct');
+            sellBtn.classList.remove('correct');
+            skipBtn.classList.remove('correct');
+            
+            // Determine correct action based on expected value vs bid/ask
+            // Using expectedValue (calculated from all cards + modifiers), not marketPrice
+            if (expectedValue >= bid && expectedValue <= ask) {
+                // Expected value is in range - SKIP is correct
+                skipBtn.classList.add('correct');
+            } else if (expectedValue < bid) {
+                // Expected value is lower than bid - SELL is correct
+                sellBtn.classList.add('correct');
+            } else if (expectedValue > ask) {
+                // Expected value is higher than ask - BUY is correct
+                buyBtn.classList.add('correct');
+            }
+        }
+
+        document.getElementById('buyBtn').addEventListener('click', function() {
+            const units = parseInt(document.getElementById('units').value) || 0;
+            if (units === 0) {
+                executeTrade(true, 0);
+            } else if (units > 0 && balance >= ask * units) {
+                executeTrade(true, units);
+            }
+        });
+
+        document.getElementById('skipBtn').addEventListener('click', function() {
+            executeTrade(false, 0);
+        });
+
+        document.getElementById('sellBtn').addEventListener('click', function() {
+            const units = parseInt(document.getElementById('units').value) || 0;
+            executeTrade(false, units);
+        });
+
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+
+        function adjustUnits(delta) {
+            const unitsInput = document.getElementById('units');
+            let units = parseInt(unitsInput.value) || 0;
+            units = Math.max(0, units + delta);
+            unitsInput.value = units;
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', function(e) {
+            // Spacebar to start new round after result, or SKIP if no result
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                if (roundResult) {
+                    newRound();
+                } else {
+                    executeTrade(false, 0);
+                }
+                return;
+            }
+
+            // Don't process arrow keys if round is complete
+            if (roundResult) return;
+
+            // Arrow key controls
+            if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                const units = parseInt(document.getElementById('units').value) || 0;
+                if (units === 0) {
+                    executeTrade(true, 0);
+                } else if (units > 0 && balance >= ask * units) {
+                    executeTrade(true, units);
+                }
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                const units = parseInt(document.getElementById('units').value) || 0;
+                executeTrade(false, units);
+            } else if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                let delta = 1;
+                if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+                    delta = 10;
+                } else if (e.shiftKey && !(e.ctrlKey || e.metaKey)) {
+                    delta = 5;
+                }
+                adjustUnits(delta);
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                let delta = -1;
+                if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+                    delta = -10;
+                } else if (e.shiftKey && !(e.ctrlKey || e.metaKey)) {
+                    delta = -5;
+                }
+                adjustUnits(delta);
+            }
+        });
+
+        newRound();
+    </script>
+</body>
+</html>
+

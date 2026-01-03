@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Betting Sizing Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: monospace;
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body.dark {
+            background: black;
+        }
+
+        .container {
+            background: white;
+            border: 4px solid black;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        body.dark .container {
+            background: black;
+            border-color: white;
+        }
+
+        .toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark .toggle {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        .toggle:focus {
+            outline: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 3px solid black;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+        body.dark .nav {
+            border-color: white;
+            background: black;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: black;
+        }
+
+        body.dark h1 {
+            color: white;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: black;
+        }
+
+        body.dark h2 {
+            color: white;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: black;
+        }
+
+        body.dark p {
+            color: white;
+        }
+
+        .formula {
+            background: white;
+            border: 3px solid black;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+
+        body.dark .formula {
+            background: black;
+            border-color: white;
+            color: white;
+        }
+
+        .example {
+            background: white;
+            border: 2px solid black;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        body.dark .example {
+            background: black;
+            border-color: white;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: black;
+        }
+
+        body.dark li {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav">← HOME</a>
+    <button class="toggle" id="toggle">DARK</button>
+    
+    <div class="container">
+        <h1>Optimal Betting Sizing Guide</h1>
+        
+        <h2>Kelly Criterion</h2>
+        <p>The Kelly Criterion determines the optimal bet size to maximize long-term growth while avoiding ruin.</p>
+        
+        <div class="formula">
+            f* = (p × b - q) / b
+        </div>
+        
+        <p>Where:</p>
+        <ul>
+            <li><strong>f*</strong> = Optimal fraction of bankroll to bet</li>
+            <li><strong>p</strong> = Probability of winning</li>
+            <li><strong>q</strong> = Probability of losing (1 - p)</li>
+            <li><strong>b</strong> = Odds received on the bet (win amount / lose amount)</li>
+        </ul>
+        
+        <div class="example">
+            <strong>Example:</strong> Coin flip, 50% chance, win $2 for every $1 bet<br>
+            p = 0.5, q = 0.5, b = 2/1 = 2<br>
+            f* = (0.5 × 2 - 0.5) / 2 = 0.25 = 25%<br>
+            Bet 25% of your bankroll
+        </div>
+        
+        <h2>Expected Value</h2>
+        <p>Expected value tells you the average profit per bet:</p>
+        
+        <div class="formula">
+            EV = (p × win_amount) - (q × lose_amount)
+        </div>
+        
+        <p>If EV > 0, the bet is profitable in the long run.</p>
+        
+        <h2>Fractional Kelly</h2>
+        <p>Full Kelly maximizes growth but has high volatility. Many traders use fractional Kelly:</p>
+        <ul>
+            <li><strong>Full Kelly</strong>: f* (maximum growth, high risk)</li>
+            <li><strong>Half Kelly</strong>: f* / 2 (moderate growth, lower risk)</li>
+            <li><strong>Quarter Kelly</strong>: f* / 4 (conservative, much lower risk)</li>
+        </ul>
+        
+        <h2>Key Principles</h2>
+        <ul>
+            <li>Only bet when EV > 0</li>
+            <li>Bet size should increase with edge and decrease with risk</li>
+            <li>Never bet more than your bankroll</li>
+            <li>Consider using fractional Kelly to reduce drawdowns</li>
+            <li>Rebalance as bankroll changes</li>
+        </ul>
+        
+        <h2>Common Mistakes</h2>
+        <ul>
+            <li>Betting too much (over-leveraging)</li>
+            <li>Betting too little (not maximizing edge)</li>
+            <li>Not adjusting bet size as bankroll changes</li>
+            <li>Ignoring risk of ruin</li>
+            <li>Betting on negative EV situations</li>
+        </ul>
+        
+        <h2>Practice Tips</h2>
+        <ul>
+            <li>Calculate Kelly fraction before betting</li>
+            <li>Start with smaller fractions to build confidence</li>
+            <li>Track your results and adjust</li>
+            <li>Understand that short-term variance is normal</li>
+            <li>Focus on long-term expected value</li>
+        </ul>
+    </div>
+
+    <script>
+        document.getElementById('toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const toggle = document.getElementById('toggle');
+            toggle.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+        });
+    </script>
+</body>
+</html>
+
+
